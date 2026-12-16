@@ -1,0 +1,26 @@
+name: Mirror n8n image to GHCR
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mirror.yml'
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and push n8n image
+        run: |
+          docker pull docker.n8n.io/n8nio/n8n:latest
+          docker tag docker.n8n.io/n8nio/n8n:latest ghcr.io/${{ github.repository_owner }}/n8n:latest
+          docker push ghcr.io/${{ github.repository_owner }}/n8n:latest
